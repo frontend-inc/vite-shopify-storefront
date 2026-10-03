@@ -1,4 +1,4 @@
-import { gql } from '@shopify/hydrogen';
+import { gql } from '@/graphql/gql';
 
 // Shop policies are exposed on the `shop` object of the Storefront API.
 // There is no lookup-by-handle field, so we fetch all of them and match.

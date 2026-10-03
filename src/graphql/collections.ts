@@ -1,4 +1,4 @@
-import { gql } from '@shopify/hydrogen';
+import { gql } from '@/graphql/gql';
 import { ProductFragment } from '@/graphql/products';
 
 // Get all collections

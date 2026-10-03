@@ -22,7 +22,9 @@ export const POLICY_HANDLES = [
 export async function getShopPolicies(): Promise<ShopPolicy[]> {
   try {
     const data = unwrapStorefrontResult(
-      await storefront.graphql(GET_SHOP_POLICIES_QUERY),
+      await storefront.graphql<{
+        shop: Record<string, ShopPolicy | null> | null;
+      }>(GET_SHOP_POLICIES_QUERY),
       'GetShopPolicies'
     );
 

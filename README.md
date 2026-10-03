@@ -1,9 +1,10 @@
 # Vite Shopify Storefront
 
 A server-rendered Shopify storefront built with Vite, TanStack Start (TanStack
-Router + TanStack Query), Hono and Tailwind CSS v4. `@shopify/hydrogen` is used
-only as the Storefront API client and for typed `gql()` documents. It's a port
-of `nextjs-templates/shopify-storefront` without the AI store assistant.
+Router + TanStack Query), Hono and Tailwind CSS v4, talking to Shopify's
+[Storefront API](https://shopify.dev/docs/api/storefront) directly over
+GraphQL — no Shopify SDK. It's a port of `nextjs-templates/shopify-storefront`
+without the AI store assistant.
 
 Runs in the nodesandbox runtime: `npm install` → `npm run dev` → port 3000.
 
@@ -20,7 +21,7 @@ yarn dev                     # http://localhost:3000
 | ---------------- | --------------------------------------------------------- |
 | `yarn dev`       | Vite dev server with SSR and the Hono `/api` routes       |
 | `yarn build`     | Production build to `dist/`                               |
-| `yarn typecheck` | `tsc` plus `hydrogen gql check` for the GraphQL documents |
+| `yarn typecheck` | `tsc`                                                     |
 
 ## nodesandbox compatibility
 
@@ -50,8 +51,8 @@ src/
     account.ts     login, logout, register, recover, reset, activate, me
     account.functions.ts  server functions for account reads in loaders
   hooks/           TanStack Query options + hooks over the Storefront API
-  services/shopify Storefront client, catalogue and customer functions
-  graphql/         Typed `gql()` documents
+  services/shopify Storefront API client (plain fetch), catalogue and customer functions
+  graphql/         Storefront API queries and mutations (`gql()` joins fragments)
   components/      Storefront UI (header, cart drawer, product detail, ...)
 ```
 

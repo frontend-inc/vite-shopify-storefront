@@ -1,4 +1,4 @@
-import { gql } from '@shopify/hydrogen';
+import { gql } from '@/graphql/gql';
 
 // Cart Fragment for consistent cart data
 const CartFragment = gql(`

@@ -89,6 +89,12 @@ export interface Cart {
   };
 }
 
+// Every cart mutation selects this payload; both it and its cart are nullable.
+type CartPayload = {
+  cart: Cart | null;
+  userErrors: Array<{ field?: string[] | null; message: string }>;
+} | null;
+
 // ─── Shopify API functions ───────────────────────────────────────────
 
 /**
@@ -118,9 +124,12 @@ function unwrapCartPayload<T>(
 
 async function createCartApi(lines: CartLineInput[] = []): Promise<Cart> {
   const data = unwrapStorefrontResult(
-    await storefront.graphql(CREATE_CART_MUTATION, {
-      variables: { lines: lines.length > 0 ? lines : null },
-    }),
+    await storefront.graphql<{ cartCreate: CartPayload }>(
+      CREATE_CART_MUTATION,
+      {
+        variables: { lines: lines.length > 0 ? lines : null },
+      }
+    ),
     'CreateCart'
   );
 
@@ -132,9 +141,12 @@ async function addCartLinesApi(
   lines: CartLineInput[]
 ): Promise<Cart> {
   const data = unwrapStorefrontResult(
-    await storefront.graphql(ADD_CART_LINES_MUTATION, {
-      variables: { cartId, lines },
-    }),
+    await storefront.graphql<{ cartLinesAdd: CartPayload }>(
+      ADD_CART_LINES_MUTATION,
+      {
+        variables: { cartId, lines },
+      }
+    ),
     'AddCartLines'
   );
 
@@ -146,9 +158,12 @@ async function updateCartLinesApi(
   lines: CartLineUpdateInput[]
 ): Promise<Cart> {
   const data = unwrapStorefrontResult(
-    await storefront.graphql(UPDATE_CART_LINES_MUTATION, {
-      variables: { cartId, lines },
-    }),
+    await storefront.graphql<{ cartLinesUpdate: CartPayload }>(
+      UPDATE_CART_LINES_MUTATION,
+      {
+        variables: { cartId, lines },
+      }
+    ),
     'UpdateCartLines'
   );
 
@@ -160,9 +175,12 @@ async function removeCartLinesApi(
   lineIds: string[]
 ): Promise<Cart> {
   const data = unwrapStorefrontResult(
-    await storefront.graphql(REMOVE_CART_LINES_MUTATION, {
-      variables: { cartId, lineIds },
-    }),
+    await storefront.graphql<{ cartLinesRemove: CartPayload }>(
+      REMOVE_CART_LINES_MUTATION,
+      {
+        variables: { cartId, lineIds },
+      }
+    ),
     'RemoveCartLines'
   );
 
@@ -174,9 +192,12 @@ async function updateCartDiscountCodesApi(
   discountCodes: string[]
 ): Promise<Cart> {
   const data = unwrapStorefrontResult(
-    await storefront.graphql(UPDATE_CART_DISCOUNT_CODES_MUTATION, {
-      variables: { cartId, discountCodes },
-    }),
+    await storefront.graphql<{ cartDiscountCodesUpdate: CartPayload }>(
+      UPDATE_CART_DISCOUNT_CODES_MUTATION,
+      {
+        variables: { cartId, discountCodes },
+      }
+    ),
     'UpdateCartDiscountCodes'
   );
 
@@ -185,7 +206,9 @@ async function updateCartDiscountCodesApi(
 
 async function getCartApi(cartId: string): Promise<Cart | null> {
   const data = unwrapStorefrontResult(
-    await storefront.graphql(GET_CART_QUERY, { variables: { cartId } }),
+    await storefront.graphql<{ cart: Cart | null }>(GET_CART_QUERY, {
+      variables: { cartId },
+    }),
     'GetCart'
   );
 

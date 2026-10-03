@@ -12,7 +12,6 @@
     "isolatedModules": true,
     "jsx": "react-jsx",
     "types": ["vite/client", "node"],
-    "plugins": [{ "name": "@shopify/hydrogen/ts-plugin" }],
     "paths": {
       "@/*": ["./src/*"]
     }

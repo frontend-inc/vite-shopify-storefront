@@ -1,80 +1,129 @@
-// Storefront API clients, built on `@shopify/hydrogen`.
+// Storefront API client: plain `fetch` against the GraphQL endpoint, no SDK.
+// https://shopify.dev/docs/api/storefront
 //
-// Call sites use the package's own API — `storefront.graphql(DOCUMENT, {
-// variables })` — and pass the result through `unwrapStorefrontResult`, which
-// applies this app's error policy: fail loudly. Hydrogen deliberately does not
-// do that itself, because a 200 carrying partial data and GraphQL errors is a
-// valid response that some callers want to render.
-import {
-  createShopifyRequestContext,
-  createStorefrontClient,
-  type GraphQLFormattedError,
-} from '@shopify/hydrogen';
+// Call sites use `storefront.graphql<TData>(QUERY, { variables })` and pass the
+// result through `unwrapStorefrontResult`, which applies this app's error
+// policy: fail loudly. `graphql()` itself returns `{ data, errors }` like the
+// API does, because a 200 can carry partial data alongside GraphQL errors.
 import {
   SHOPIFY_API_VERSION,
   SHOPIFY_PUBLIC_ACCESS_TOKEN,
   SHOPIFY_STORE_DOMAIN,
 } from '@/services/shopify/config';
 
-// No incoming request and no buyer context: this client is module-scoped and
-// serves both the Hono API and the browser-side hooks, so it must not close
-// over per-request state. `$country`/`$language` are injected from this i18n.
-const requestContext = createShopifyRequestContext({
-  request: { headers: new Headers() },
-  i18n: { country: 'US', language: 'EN' },
-});
+export interface StorefrontGraphQLError {
+  message: string;
+  path?: ReadonlyArray<string | number>;
+  extensions?: Record<string, unknown>;
+}
 
-/**
- * Workaround for a bug in this preview build of `@shopify/hydrogen`.
- *
- * The client tags every request with `X-Hydrogen-Version`, but the Storefront
- * API does not list that header in its CORS `access-control-allow-headers`.
- * Browsers therefore reject the preflight and `fetch` throws, which hydrogen
- * reports as the generic "SFAPI request failed". It only bites against real
- * stores — `mock.shop` answers `access-control-allow-headers: *`.
- *
- * Stripped in the browser only: server-side requests are not subject to CORS,
- * so they keep sending the header. Remove this once the API allows it (or once
- * these queries move server-side, which is the better long-term fix).
- */
-const CORS_BLOCKED_HEADERS = ['X-Hydrogen-Version'];
+export interface StorefrontResult<TData> {
+  data: TData | null;
+  errors?: StorefrontGraphQLError[];
+}
 
-const storefrontFetch = ((url, init) => {
-  const headers = new Headers(init?.headers);
+/** Transport failures: non-2xx responses and bodies that aren't GraphQL JSON. */
+export class StorefrontApiError extends Error {
+  constructor(
+    message: string,
+    readonly status?: number
+  ) {
+    super(message);
+    this.name = 'StorefrontApiError';
+  }
+}
 
-  if (typeof document !== 'undefined') {
-    for (const header of CORS_BLOCKED_HEADERS) headers.delete(header);
+// Buyer context for `@inContext(country: $country, language: $language)`.
+// The client is module-scoped and serves both the Hono API and the browser, so
+// it carries no per-request state; queries that declare these variables get
+// them filled in unless the caller passes its own.
+const DEFAULT_CONTEXT = { country: 'US', language: 'EN' } as const;
+
+const STORE_URL = /^https?:\/\//.test(SHOPIFY_STORE_DOMAIN)
+  ? SHOPIFY_STORE_DOMAIN.replace(/\/+$/, '')
+  : `https://${SHOPIFY_STORE_DOMAIN}`;
+
+export const STOREFRONT_API_URL = `${STORE_URL}/api/${SHOPIFY_API_VERSION}/graphql.json`;
+
+function withContextVariables(
+  query: string,
+  variables: Record<string, unknown> = {}
+): Record<string, unknown> {
+  const merged = { ...variables };
+  for (const [name, value] of Object.entries(DEFAULT_CONTEXT)) {
+    if (merged[name] === undefined && query.includes(`$${name}`)) {
+      merged[name] = value;
+    }
+  }
+  return merged;
+}
+
+async function graphql<TData>(
+  query: string,
+  options: { variables?: Record<string, unknown> } = {}
+): Promise<StorefrontResult<TData>> {
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+    Accept: 'application/json',
+  };
+  // Public token only; mock.shop needs none. Never send a private token here.
+  if (SHOPIFY_PUBLIC_ACCESS_TOKEN) {
+    headers['X-Shopify-Storefront-Access-Token'] = SHOPIFY_PUBLIC_ACCESS_TOKEN;
   }
 
-  return globalThis.fetch(url, { ...init, cache: 'no-store', headers });
-}) as typeof globalThis.fetch;
+  const response = await fetch(STOREFRONT_API_URL, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({
+      query,
+      variables: withContextVariables(query, options.variables),
+    }),
+    // Carts and customer reads must never be served stale; catalogue caching
+    // happens in TanStack Query instead (see the `staleTime`s).
+    cache: 'no-store',
+  });
 
-/**
- * The one Storefront client. Uncached at the HTTP layer, because carts and
- * customer reads must never serve a stale response — response caching for
- * catalogue data happens in TanStack Query instead (see `staleTime`s).
- */
-export const storefront = createStorefrontClient({
-  type: 'public',
-  requestContext,
-  config: {
-    storeDomain: SHOPIFY_STORE_DOMAIN,
-    apiVersion: SHOPIFY_API_VERSION,
-    publicStorefrontToken: SHOPIFY_PUBLIC_ACCESS_TOKEN,
-    fetch: storefrontFetch,
-  },
-});
+  let body: unknown;
+  try {
+    body = await response.json();
+  } catch {
+    throw new StorefrontApiError(
+      `Storefront API returned a non-JSON response (${response.status}).`,
+      response.status
+    );
+  }
+
+  // The API answers GraphQL-level problems with 200 + `errors`; anything else
+  // that lacks a GraphQL body is a transport failure.
+  const result = body as Partial<StorefrontResult<TData>> | null;
+  if (!result || (!('data' in result) && !('errors' in result))) {
+    throw new StorefrontApiError(
+      `Storefront API request failed (${response.status}).`,
+      response.status
+    );
+  }
+  if (!response.ok && !result.errors?.length) {
+    throw new StorefrontApiError(
+      `Storefront API request failed (${response.status}).`,
+      response.status
+    );
+  }
+
+  return { data: result.data ?? null, errors: result.errors };
+}
+
+/** The one Storefront client. */
+export const storefront = { graphql };
 
 /**
  * Returns the data from a `graphql()` result, throwing if Shopify reported any
- * GraphQL errors. Transport failures — non-200, timeouts, unparseable bodies —
- * have already thrown as `StorefrontApiError` by this point.
+ * GraphQL errors. Transport failures have already thrown `StorefrontApiError`.
  *
  * `operation` names the query in the log and the thrown message, so a failure
  * points at the call site rather than just at "Shopify".
  */
 export function unwrapStorefrontResult<TData>(
-  result: { data: TData | null; errors?: GraphQLFormattedError[] },
+  result: StorefrontResult<TData>,
   operation: string
 ): TData {
   if (result.errors?.length) {

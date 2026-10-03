@@ -13,8 +13,8 @@ interface ProductsProps {
 }
 
 const Products: React.FC<ProductsProps> = ({
-  title = 'Shopify Hydrogen Storefront',
-  subtitle = 'A Shopify storefront built with Vite, TanStack and Hydrogen.',
+  title = 'Shopify Storefront',
+  subtitle = 'A Shopify storefront built with Vite, TanStack and the Storefront API.',
   limit = 12,
   showLoadMore = true,
 }) => {

@@ -1,4 +1,4 @@
-import { gql } from '@shopify/hydrogen';
+import { gql } from '@/graphql/gql';
 
 // Product Fragment for consistent product data
 export const ProductFragment = gql(`

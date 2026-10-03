@@ -15,8 +15,8 @@ export const Route = createFileRoute('/')({
   head: () => seo({ title: site.storeName, absolute: true, path: '/' }),
   component: () => (
     <Products
-      title="Vite + Shopify Hydrogen"
-      subtitle="A Shopify storefront built with Vite, TanStack and Hydrogen."
+      title="Vite + Shopify Storefront"
+      subtitle="A Shopify storefront built with Vite, TanStack and the Storefront API."
     />
   ),
 });

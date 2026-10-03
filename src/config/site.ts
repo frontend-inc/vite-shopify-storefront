@@ -1,7 +1,8 @@
 /** Chrome shared by every route — rendered once in the root layout. */
 export const site = {
   storeName: 'Shop',
-  description: 'A Shopify storefront built with Vite, TanStack and Hydrogen.',
+  description:
+    'A Shopify storefront built with Vite, TanStack and the Storefront API.',
   // Absolute origin for canonical and Open Graph URLs (set in vite.config.ts).
   url: import.meta.env.VITE_SITE_URL ?? 'http://localhost:3000',
   logoUrl: '',

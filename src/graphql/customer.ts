@@ -1,6 +1,6 @@
 // Customer account operations (classic Storefront customer accounts).
 // https://shopify.dev/docs/api/storefront/latest/objects/Customer
-import { gql } from '@shopify/hydrogen';
+import { gql } from '@/graphql/gql';
 
 const CustomerFragment = gql(`
   fragment CustomerFragment on Customer {
