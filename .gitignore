@@ -1,0 +1,11 @@
+.DS_Store
+node_modules/*
+dist
+.yarn/install-state.gz
+.env*.local
+src/routeTree.gen.ts
+*.tsbuildinfo
+
+# Temp tsconfig written by `hydrogen gql check`; normally cleaned up on exit
+.hydrogen-gql-*.json
+.tanstack
