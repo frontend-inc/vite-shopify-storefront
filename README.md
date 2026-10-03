@@ -20,8 +20,18 @@ yarn dev                     # http://localhost:3000
 | Script           | What it does                                              |
 | ---------------- | --------------------------------------------------------- |
 | `yarn dev`       | Vite dev server with SSR and the Hono `/api` routes       |
-| `yarn build`     | Production build to `dist/`                               |
+| `yarn build`     | Production build; Nitro packages the server for the host  |
+| `yarn start`     | Run the Node build from `.output/`                        |
 | `yarn typecheck` | `tsc`                                                     |
+
+## Deploying to Vercel
+
+Push and deploy — no dashboard settings. `vercel.json` selects the TanStack
+Start preset and installs with Yarn 4 via Corepack. During `vite build` the
+Nitro plugin detects Vercel and writes `.vercel/output/` (static assets plus one
+Node.js function running TanStack Start, with Hono serving `/api/*`). Set
+`VITE_SHOPIFY_*` in the project to use a real store; without them it uses
+mock.shop.
 
 ## nodesandbox compatibility
 
@@ -37,7 +47,7 @@ its installer resolves from `package.json` ranges rather than `yarn.lock`. So:
   optional dependency itself, and npm on other hosts rejects them
   (`EBADPLATFORM`).
 - `@vitejs/plugin-react` (6.0.0) and Tailwind (4.3.1) match the harness samples.
-- No Nitro.
+- Nitro (the hosting adapter) only loads for `vite build`, never in `vite dev`.
 
 ## Layout
 

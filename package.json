@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite dev --host 0.0.0.0 --port 3000",
     "build": "vite build",
+    "start": "node .output/server/index.mjs",
     "typecheck": "tsc --noEmit"
   },
   "packageManager": "yarn@4.18.0+sha512.fcb8716fe7cd0eece141ffc18b92193a9df9204c1ba83189c288835223fc0bbe64af473bab0d5e9927a7daeb5caf2bb07eb2787cc9338ca040ea125f2a1f2f7e",
@@ -24,6 +25,7 @@
     "framer-motion": "^12.42.2",
     "hono": "^4.13.12",
     "lucide-react": "^0.562.0",
+    "nitro": "3.0.260903-beta",
     "radix-ui": "^1.6.7",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
