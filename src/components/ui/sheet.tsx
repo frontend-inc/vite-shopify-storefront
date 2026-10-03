@@ -85,6 +85,8 @@ function SheetTrigger(
 }
 
 function SheetPortal({ children }: { children: React.ReactNode }) {
+  // Sheets only open after hydration, but never touch `document` on the server.
+  if (typeof document === 'undefined') return null;
   return createPortal(children, document.body);
 }
 

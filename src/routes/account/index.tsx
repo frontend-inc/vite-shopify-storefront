@@ -4,6 +4,9 @@ import { customerQueryOptions } from '@/hooks/use-account';
 import { seo } from '@/lib/seo';
 
 export const Route = createFileRoute('/account/')({
+  // Private and dated per the visitor's timezone: load (and redirect) on the
+  // server, render in the browser.
+  ssr: 'data-only',
   loader: async ({ context: { queryClient } }) => {
     const customer = await queryClient
       .fetchQuery(customerQueryOptions())

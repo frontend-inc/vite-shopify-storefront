@@ -1,5 +1,4 @@
-// The API surface. In dev, @hono/vite-dev-server mounts this inside Vite; in
-// production, server/node.ts serves it alongside the built client.
+// The API surface, mounted by the Start server route in routes/api/$.ts.
 import { Hono } from 'hono';
 import { account } from './account';
 

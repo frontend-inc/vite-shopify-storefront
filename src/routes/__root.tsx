@@ -1,6 +1,8 @@
+import type { ReactNode } from 'react';
 import {
   HeadContent,
   Outlet,
+  Scripts,
   createRootRouteWithContext,
   useRouterState,
 } from '@tanstack/react-router';
@@ -9,15 +11,40 @@ import Header from '@/components/shopify/header';
 import Footer from '@/components/shopify/footer';
 import { site } from '@/config/site';
 import { seo } from '@/lib/seo';
-import { NotFound } from '@/components/route-states';
+import stylesUrl from '@/styles.css?url';
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   {
-    head: () => seo({ title: site.storeName, absolute: true }),
+    head: () => {
+      const { meta, links } = seo({ title: site.storeName, absolute: true });
+      return {
+        meta: [
+          { charSet: 'utf-8' },
+          { name: 'viewport', content: 'width=device-width, initial-scale=1' },
+          ...meta,
+        ],
+        links: [{ rel: 'stylesheet', href: stylesUrl }, ...links],
+      };
+    },
+    // The document shell renders even when a route errors or 404s.
+    shellComponent: RootDocument,
     component: RootLayout,
-    notFoundComponent: NotFound,
   }
 );
+
+function RootDocument({ children }: { children: ReactNode }) {
+  return (
+    <html lang="en">
+      <head>
+        <HeadContent />
+      </head>
+      <body className="font-body antialiased bg-background text-foreground m-0 p-0">
+        {children}
+        <Scripts />
+      </body>
+    </html>
+  );
+}
 
 // Thin bar along the top while a route loader is still running.
 function NavigationProgress() {
@@ -36,9 +63,8 @@ function NavigationProgress() {
 function RootLayout() {
   return (
     <>
-      <HeadContent />
       <NavigationProgress />
-      <div className="font-body antialiased bg-background text-foreground m-0 p-0 flex min-h-screen flex-col">
+      <div className="flex min-h-screen flex-col">
         {/* Header owns the cart drawer, search and account menu, so every
             route gets them by rendering here rather than page by page. */}
         <Header

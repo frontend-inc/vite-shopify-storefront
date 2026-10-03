@@ -2,12 +2,8 @@
 export const site = {
   storeName: 'Shop',
   description: 'A Shopify storefront built with Vite, TanStack and Hydrogen.',
-  // Absolute origin for canonical and Open Graph URLs.
-  url:
-    import.meta.env.VITE_SITE_URL ??
-    (typeof window !== 'undefined'
-      ? window.location.origin
-      : 'http://localhost:5173'),
+  // Absolute origin for canonical and Open Graph URLs (set in vite.config.ts).
+  url: import.meta.env.VITE_SITE_URL ?? 'http://localhost:3000',
   logoUrl: '',
   copyright: '© 2026 Shop. All rights reserved.',
   // Literal paths (not `string`), so the router's typed links accept them.

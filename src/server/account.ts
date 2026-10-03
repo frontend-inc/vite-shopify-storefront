@@ -43,15 +43,6 @@ account.get('/me', async (c) => {
   });
 });
 
-// Full profile with recent orders, for the order history page.
-account.get('/customer', async (c) => {
-  const token = getSessionToken(c);
-  if (!token) return c.json({ customer: null });
-
-  const customer = await getCustomer(token, 20);
-  return c.json({ customer });
-});
-
 account.post('/login', async (c) => {
   const { email, password } = await readBody(c.req.raw);
 
