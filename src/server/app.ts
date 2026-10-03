@@ -1,4 +1,4 @@
-// The API surface, mounted by the Start server route in routes/api/$.ts.
+// The API surface, mounted ahead of TanStack Start in src/server.ts.
 import { Hono } from 'hono';
 import { account } from './account';
 

@@ -18,9 +18,13 @@ export const Route = createFileRoute('/products/$handle')({
       .ensureQueryData(productQueryOptions(handle))
       .catch(() => null);
 
-    // Warm the recommendations without holding up the page.
+    // Await the recommendations too: a fetch still in flight during SSR renders
+    // the loading skeleton on the server but the settled result on the client,
+    // which is a hydration mismatch. A failure just leaves the section out.
     if (product) {
-      queryClient.prefetchQuery(productRecommendationsQueryOptions(product.id));
+      await queryClient
+        .ensureQueryData(productRecommendationsQueryOptions(product.id))
+        .catch(() => undefined);
     }
 
     return { product };
