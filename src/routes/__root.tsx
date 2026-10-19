@@ -6,6 +6,7 @@ import {
   createRootRouteWithContext,
   useRouterState,
 } from '@tanstack/react-router';
+import { ThemeProvider } from 'next-themes';
 import type { QueryClient } from '@tanstack/react-query';
 import Header from '@/components/shopify/header';
 import Footer from '@/components/shopify/footer';
@@ -34,12 +35,18 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootDocument({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>
       <body className="font-body antialiased bg-background text-foreground m-0 p-0">
-        {children}
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="light"
+          disableTransitionOnChange
+        >
+          {children}
+        </ThemeProvider>
         <Scripts />
       </body>
     </html>
