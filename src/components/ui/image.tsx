@@ -1,10 +1,10 @@
 import React from 'react';
 import { cn } from '@/lib/utils';
 
-// A small stand-in for `next/image`, covering the props this storefront uses.
-// Shopify's CDN resizes on request via `?width=`, so CDN images get a real
-// `srcset` and the browser picks a size from `sizes` — the same job Next's
-// image optimiser did, without a server in the loop.
+// Responsive images for Shopify's CDN. The CDN resizes on request via
+// `?width=`, so CDN images get a real `srcset` and the browser picks a size
+// from `sizes` — no image server in the loop. `fill`, `sizes` and `priority`
+// cover the layouts this storefront uses.
 
 const WIDTHS = [160, 320, 480, 640, 960, 1280, 1600, 2048];
 
@@ -31,7 +31,7 @@ type ImageProps = Omit<
   alt: string;
   width?: number;
   height?: number;
-  /** Absolutely fills the nearest positioned ancestor, like next/image. */
+  /** Absolutely fills the nearest positioned ancestor. */
   fill?: boolean;
   /** Above-the-fold image: load eagerly at high priority. */
   priority?: boolean;

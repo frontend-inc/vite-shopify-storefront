@@ -1,8 +1,8 @@
 // Server-safe customer account access.
 //
 // The customer access token is a credential: it is only ever handled here and
-// in the /api/account route handlers, and is stored in an httpOnly cookie so
-// client JavaScript can never read it.
+// in the Hono /api/account routes (src/server/account.ts), and is stored in an
+// httpOnly cookie so client JavaScript can never read it.
 import { storefront, unwrapStorefrontResult } from '@/services/shopify/client';
 import {
   CUSTOMER_QUERY,

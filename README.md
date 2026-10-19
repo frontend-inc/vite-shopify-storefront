@@ -3,8 +3,7 @@
 A server-rendered Shopify storefront built with Vite, TanStack Start (TanStack
 Router + TanStack Query), Hono and Tailwind CSS v4, talking to Shopify's
 [Storefront API](https://shopify.dev/docs/api/storefront) directly over
-GraphQL — no Shopify SDK. It's a port of `nextjs-templates/shopify-storefront`
-without the AI store assistant.
+GraphQL — no Shopify SDK.
 
 Runs in the nodesandbox runtime: `npm install` → `npm run dev` → port 3000.
 
@@ -66,17 +65,13 @@ src/
   components/      Storefront UI (header, cart drawer, product detail, ...)
 ```
 
-## How the Next.js pieces map
+## Data flow
 
-| Next.js                            | Here                                                 |
-| ---------------------------------- | ---------------------------------------------------- |
-| `app/**/page.tsx`                  | `src/routes/**` (TanStack file routes)               |
-| `generateMetadata` / `metadata`    | route `head()` via `src/lib/seo.ts`, server-rendered |
-| Server components fetching data    | route `loader`s seeding TanStack Query, dehydrated to the client |
-| `app/api/account/*` route handlers | `src/server/account.ts` (Hono)                       |
-| `next/headers` cookies             | `hono/cookie`, and `getCookie` in server functions   |
-| `next/image`                       | `src/components/ui/image.tsx` (Shopify CDN `srcset`) |
-| `NEXT_PUBLIC_*` env                | `VITE_*` env (`VITE_SHOPIFY_DOMAIN` defaults to mock.shop) |
+- Route `loader`s prefetch into TanStack Query on the server; the cache is
+  dehydrated to the client, so pages render with data on first load.
+- Route `head()` (via `src/lib/seo.ts`) renders titles, Open Graph and
+  canonical tags on the server.
+- `VITE_SHOPIFY_DOMAIN` selects the store and defaults to mock.shop.
 
 Cart and catalogue reads after the first page load go straight from the browser
 to the Storefront API with the public token. Account requests stay on the

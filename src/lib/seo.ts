@@ -1,6 +1,6 @@
 import { site } from '@/config/site';
 
-// Builds the head tags each route used to declare through Next's `metadata`.
+// Builds the meta and link tags a route returns from its `head()` option.
 // Routes pass their own title; the store name is appended unless `absolute`.
 
 interface SeoOptions {
