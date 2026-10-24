@@ -109,7 +109,7 @@ export async function createCustomer(input: {
   acceptsMarketing?: boolean;
 }): Promise<{ errors: CustomerUserError[] }> {
   const data = unwrapStorefrontResult(
-    await storefront.graphql<{ customerCreate: UserErrorsPayload | null }>(
+    await storefront.graphql(
       CUSTOMER_CREATE_MUTATION,
       { variables: { input } }
     ),
@@ -127,7 +127,7 @@ export async function login(
   password: string
 ): Promise<AuthResult> {
   const data = unwrapStorefrontResult(
-    await storefront.graphql<{ customerAccessTokenCreate: TokenPayload | null }>(
+    await storefront.graphql(
       CUSTOMER_ACCESS_TOKEN_CREATE_MUTATION,
       { variables: { input: { email, password } } }
     ),
@@ -172,7 +172,7 @@ export async function resetPassword(
   password: string
 ): Promise<AuthResult> {
   const data = unwrapStorefrontResult(
-    await storefront.graphql<{ customerReset: TokenPayload | null }>(
+    await storefront.graphql(
       CUSTOMER_RESET_MUTATION,
       { variables: { id, input: { resetToken, password } } }
     ),
@@ -194,7 +194,7 @@ export async function activateAccount(
   password: string
 ): Promise<AuthResult> {
   const data = unwrapStorefrontResult(
-    await storefront.graphql<{ customerActivate: TokenPayload | null }>(
+    await storefront.graphql(
       CUSTOMER_ACTIVATE_MUTATION,
       { variables: { id, input: { activationToken, password } } }
     ),
@@ -216,7 +216,7 @@ export async function getCustomer(
 ): Promise<Customer | null> {
   try {
     const data = unwrapStorefrontResult(
-      await storefront.graphql<{ customer: Customer | null }>(CUSTOMER_QUERY, {
+      await storefront.graphql(CUSTOMER_QUERY, {
         variables: { customerAccessToken: accessToken, orderCount },
       }),
       'GetCustomer'
@@ -240,9 +240,7 @@ export async function updateCustomer(
   }
 ): Promise<{ customer: Customer | null; errors: CustomerUserError[] }> {
   const data = unwrapStorefrontResult(
-    await storefront.graphql<{
-      customerUpdate: (UserErrorsPayload & { customer: Customer | null }) | null;
-    }>(CUSTOMER_UPDATE_MUTATION, {
+    await storefront.graphql(CUSTOMER_UPDATE_MUTATION, {
       variables: { customerAccessToken: accessToken, customer },
     }),
     'CustomerUpdate'

@@ -3,6 +3,7 @@
 // These are plain async functions with no React imports, so they can be called
 // from the Hono server as well as from the TanStack Query options in
 // hooks/use-shopify-*.ts, which re-export them.
+import type { StorefrontApi } from '@shopify/hydrogen';
 import { storefront, unwrapStorefrontResult } from '@/services/shopify/client';
 import {
   GET_PRODUCTS_QUERY,
@@ -162,7 +163,7 @@ export async function getProductsPage({
   reverse = false,
 }: UseProductsOptions = {}): Promise<ProductsPage> {
   const data = unwrapStorefrontResult(
-    await storefront.graphql<{ products: Connection<Product> }>(
+    await storefront.graphql(
       GET_PRODUCTS_QUERY,
       { variables: { first, after, query, sortKey, reverse } }
     ),
@@ -181,7 +182,7 @@ export async function getProductsPage({
 // Fetch a single product by handle
 export async function getProduct(handle: string): Promise<Product | null> {
   const data = unwrapStorefrontResult(
-    await storefront.graphql<{ product: Product | null }>(GET_PRODUCT_QUERY, {
+    await storefront.graphql(GET_PRODUCT_QUERY, {
       variables: { handle },
     }),
     'GetProduct'
@@ -193,7 +194,7 @@ export async function getProduct(handle: string): Promise<Product | null> {
 // Fetch product recommendations
 export async function getProductRecommendations(productId: string): Promise<Product[]> {
   const data = unwrapStorefrontResult(
-    await storefront.graphql<{ productRecommendations: Product[] | null }>(
+    await storefront.graphql(
       QUERY_PRODUCT_RECOMMENDATIONS,
       { variables: { productId } }
     ),
@@ -261,7 +262,7 @@ export interface ProductFilterFacet {
 // Fetch all collections
 export async function getCollections(first = 50): Promise<Collection[]> {
   const data = unwrapStorefrontResult(
-    await storefront.graphql<{ collections: Connection<Collection> }>(
+    await storefront.graphql(
       GET_COLLECTIONS_QUERY,
       { variables: { first } }
     ),
@@ -296,13 +297,7 @@ export async function getCollectionProductsPage(
   const filters = parseFilterInputs(filterInputs);
 
   const data = unwrapStorefrontResult(
-    await storefront.graphql<{
-      collection:
-        | (Collection & {
-            products: Connection<Product> & { filters: ProductFilterFacet[] };
-          })
-        | null;
-    }>(GET_COLLECTION_PRODUCTS_QUERY, {
+    await storefront.graphql(GET_COLLECTION_PRODUCTS_QUERY, {
       variables: {
         handle,
         first,
@@ -389,10 +384,11 @@ interface SearchProductsOptions {
   filterInputs?: string[];
 }
 
-// The Storefront API's `ProductFilter` input. Facet `input` strings decode to
-// one of these, so only the shape matters here.
-// https://shopify.dev/docs/api/storefront/latest/input-objects/ProductFilter
-type ProductFilterInput = Record<string, unknown>;
+// The Storefront API's `ProductFilter` input, derived from the query so it
+// tracks the schema rather than being restated here.
+type ProductFilterInput = NonNullable<
+  StorefrontApi.VariablesOf<typeof GET_COLLECTION_PRODUCTS_QUERY>['filters']
+>[number];
 
 // Facet `input` values are opaque JSON strings produced by Shopify and handed
 // straight back as filter inputs, so they are parsed, not constructed.
@@ -416,12 +412,7 @@ export async function searchProducts({
   filterInputs = [],
 }: SearchProductsOptions): Promise<SearchProductsResult> {
   const data = unwrapStorefrontResult(
-    await storefront.graphql<{
-      search: Connection<SearchNode<Product>> & {
-        totalCount: number;
-        productFilters: SearchFilter[];
-      };
-    }>(SEARCH_PRODUCTS_QUERY, {
+    await storefront.graphql(SEARCH_PRODUCTS_QUERY, {
       variables: {
         query,
         first,
@@ -454,9 +445,7 @@ export async function searchSuggestions(
   first = 3
 ): Promise<{ products: SearchSuggestion[]; totalCount: number }> {
   const data = unwrapStorefrontResult(
-    await storefront.graphql<{
-      search: Connection<SearchNode<SearchSuggestion>> & { totalCount: number };
-    }>(SEARCH_SUGGESTIONS_QUERY, {
+    await storefront.graphql(SEARCH_SUGGESTIONS_QUERY, {
       variables: { query, first },
     }),
     'SearchSuggestions'
