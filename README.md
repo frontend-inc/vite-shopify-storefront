@@ -2,8 +2,9 @@
 
 A server-rendered Shopify storefront built with Vite, TanStack Start (TanStack
 Router + TanStack Query), Hono and Tailwind CSS v4, talking to Shopify's
-[Storefront API](https://shopify.dev/docs/api/storefront) directly over
-GraphQL — no Shopify SDK.
+[Storefront API](https://shopify.dev/docs/api/storefront) through
+`@shopify/hydrogen`'s Storefront client, with query types inferred from its
+`gql()` documents.
 
 Runs in the nodesandbox runtime: `npm install` → `npm run dev` → port 3000.
 
@@ -11,22 +12,21 @@ Runs in the nodesandbox runtime: `npm install` → `npm run dev` → port 3000.
 
 ```sh
 cp .env.example .env.local   # optional; without it the store is mock.shop
-corepack enable              # uses the Yarn 4 pinned in package.json
-yarn install
-yarn dev                     # http://localhost:3000
+npm install
+npm run dev                  # http://localhost:3000
 ```
 
-| Script           | What it does                                              |
-| ---------------- | --------------------------------------------------------- |
-| `yarn dev`       | Vite dev server with SSR and the Hono `/api` routes       |
-| `yarn build`     | Production build; Nitro packages the server for the host  |
-| `yarn start`     | Run the Node build from `.output/`                        |
-| `yarn typecheck` | `tsc`                                                     |
+| Script              | What it does                                              |
+| ------------------- | --------------------------------------------------------- |
+| `npm run dev`       | Vite dev server with SSR and the Hono `/api` routes       |
+| `npm run build`     | Production build; Nitro packages the server for the host  |
+| `npm run start`     | Run the Node build from `.output/`                        |
+| `npm run typecheck` | `tsc`                                                     |
 
 ## Deploying to Vercel
 
 Push and deploy — no dashboard settings. `vercel.json` selects the TanStack
-Start preset and installs with Yarn 4 via Corepack. During `vite build` the
+Start preset and installs with Bun. During `vite build` the
 Nitro plugin detects Vercel and writes `.vercel/output/` (static assets plus one
 Node.js function running TanStack Start, with Hono serving `/api/*`). Set
 `VITE_SHOPIFY_*` in the project to use a real store; without them it uses
@@ -35,7 +35,7 @@ mock.shop.
 ## nodesandbox compatibility
 
 The sandbox runs Vite's native tools as WebAssembly (`NAPI_RS_FORCE_WASI`), and
-its installer resolves from `package.json` ranges rather than `yarn.lock`. So:
+its installer resolves from `package.json` ranges rather than `package-lock.json`. So:
 
 - `vite` is pinned to **8.3.2**, which uses rolldown 1.2.x. The runtime must
   support rolldown 1.2's WASI binding (`@emnapi/*` 2.0 / `@napi-rs/wasm-runtime`
