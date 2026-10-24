@@ -34,8 +34,7 @@ mock.shop.
 
 ## nodesandbox compatibility
 
-The sandbox runs Vite's native tools as WebAssembly (`NAPI_RS_FORCE_WASI`), and
-its installer resolves from `package.json` ranges rather than `package-lock.json`. So:
+The sandbox runs Vite's native tools as WebAssembly (`NAPI_RS_FORCE_WASI`). So:
 
 - `vite` is pinned to **8.3.2**, which uses rolldown 1.2.x. The runtime must
   support rolldown 1.2's WASI binding (`@emnapi/*` 2.0 / `@napi-rs/wasm-runtime`
